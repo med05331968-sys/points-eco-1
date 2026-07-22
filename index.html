@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكي نظام المكافآت — النقاط البيئية</title>
+    <!-- Google Fonts: Plus Jakarta Sans & Outfit & Cairo for Arabic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="header-logo">
+            <div class="logo-icon"><i data-lucide="recycle"></i></div>
+            <div class="logo-text">
+                <h1>النقاط البيئية</h1>
+                <span>محاكي نظام التحفيز البيئي المتكامل</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button id="btn-reset-demo" class="btn btn-secondary">
+                <i data-lucide="refresh-cw"></i> إعادة ضبط المحاكاة
+            </button>
+            <div class="badge-status">
+                <span class="pulse-indicator"></span> وضع المحاكاة متصل
+            </div>
+        </div>
+    </header>
+
+    <main class="simulator-grid">
+
+        <!-- SECTION 1: KIOSK (10" Touchscreen simulator) -->
+        <section class="simulator-card kiosk-wrapper">
+            <div class="card-header">
+                <h2><i data-lucide="monitor"></i> 1. الشاشة التفاعلية للماكينة (10 بوصة)</h2>
+                <span class="card-subtitle">مثبتة على آلة تجميع الزجاجات والعلب</span>
+            </div>
+            
+            <div class="kiosk-hardware">
+                <div class="kiosk-bezel">
+                    <!-- Kiosk Screen Content -->
+                    <div id="kiosk-screen" class="kiosk-screen-content">
+                        
+                        <!-- VIEW: Standby -->
+                        <div id="kiosk-view-standby" class="kiosk-view active">
+                            <div class="eco-loop-animation">
+                                <div class="circle-glow"></div>
+                                <i data-lucide="leaf" class="leaf-icon"></i>
+                            </div>
+                            <h3>جاهز لإعادة التدوير</h3>
+                            <p class="pulse-text">أدخل الزجاجات البلاستيكية أو علب الألمنيوم أدناه</p>
+                            <div class="info-badges">
+                                <div class="info-badge"><i data-lucide="droplet"></i> بلاستيك (10 نقاط)</div>
+                                <div class="info-badge"><i data-lucide="flame"></i> علب ألومنيوم (5 نقاط)</div>
+                            </div>
+                        </div>
+
+                        <!-- VIEW: Scanning / Processing -->
+                        <div id="kiosk-view-scanning" class="kiosk-view">
+                            <div class="scanner-laser-box">
+                                <div class="laser-line"></div>
+                                <i data-lucide="barcode" class="barcode-icon"></i>
+                            </div>
+                            <h3>جاري قراءة الرمز الشريطي (الباركود)...</h3>
+                            <p>التحقق من أهلية المواد المدخلة لإعادة التدوير</p>
+                        </div>
+
+                        <!-- VIEW: Active Session -->
+                        <div id="kiosk-view-session" class="kiosk-view">
+                            <div class="session-header">
+                                <span class="machine-id"><i data-lucide="map-pin"></i> ماكينة عنابة-01</span>
+                                <span id="session-timer" class="session-timer"><i data-lucide="clock"></i> 60 ثانية</span>
+                            </div>
+                            <div class="session-metrics">
+                                <div class="metric-box">
+                                    <span class="metric-label">العبوات</span>
+                                    <span id="kiosk-session-bottles" class="metric-value">0</span>
+                                </div>
+                                <div class="metric-box highlighted">
+                                    <span class="metric-label">النقاط المكتسبة</span>
+                                    <span id="kiosk-session-points" class="metric-value-points">+0</span>
+                                </div>
+                            </div>
+                            <div class="session-feedback-log">
+                                <div id="session-feedback-text">أدخل عبوة للبدء في تجميع النقاط</div>
+                            </div>
+                            <button id="btn-kiosk-finish" class="btn btn-primary btn-large">
+                                <i data-lucide="check-circle"></i> إنهاء واسترداد نقاطي
+                            </button>
+                        </div>
+
+                        <!-- VIEW: Claim Points (QR & Ticket option) -->
+                        <div id="kiosk-view-claim" class="kiosk-view">
+                            <h3>احصل على نقاطك البيئية</h3>
+                            <p>امسح رمز الاستجابة السريعة (QR Code) بهاتفك لتعبئة نقاطك فوراً</p>
+                            
+                            <div class="claim-options">
+                                <div class="qr-container-wrapper">
+                                    <!-- Simulated QR Code -->
+                                    <div id="kiosk-qr-code" class="simulated-qr">
+                                        <!-- Will be generated by JS -->
+                                        <div class="qr-placeholder">
+                                            <i data-lucide="qr-code"></i>
+                                        </div>
+                                    </div>
+                                    <div id="qr-expiry-timer" class="expiry-timer">تنتهي الصلاحية خلال <strong id="qr-time-left">120 ثانية</strong></div>
+                                </div>
+
+                                <div class="or-separator"><span>أو</span></div>
+
+                                <div class="ticket-action-box">
+                                    <p>ليس لديك هاتف ذكي؟</p>
+                                    <button id="btn-kiosk-print-ticket" class="btn btn-secondary">
+                                        <i data-lucide="printer"></i> طباعة تذكرة ورقية
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <button id="btn-kiosk-cancel" class="btn btn-link">العودة للرئيسية</button>
+                        </div>
+
+                        <!-- VIEW: Success Confirmation -->
+                        <div id="kiosk-view-success" class="kiosk-view">
+                            <div class="success-animation-icon">
+                                <i data-lucide="party-popper"></i>
+                            </div>
+                            <h3 id="kiosk-success-title">تم تحويل النقاط!</h3>
+                            <p id="kiosk-success-desc">شكراً لمساهمتك الصديقة للبيئة. نراك قريباً!</p>
+                            <div class="recycling-tip">
+                                <strong>هل تعلم؟</strong>
+                                <span id="eco-tip-text">إعادة تدوير طن واحد من البلاستيك يوفر 700 كجم من النفط الخام.</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Physical Hardware Interaction elements (Inputs below screen) -->
+                <div class="hardware-controls">
+                    <div class="insertion-shutter">
+                        <div class="shutter-label">فتحة الإدخال</div>
+                        <div class="shutter-hole"></div>
+                    </div>
+                    <div class="hardware-buttons">
+                        <button id="btn-hw-insert-plastic" class="btn btn-hw">
+                            <i data-lucide="plus-circle"></i> + زجاجة بلاستيكية
+                        </button>
+                        <button id="btn-hw-insert-alu" class="btn btn-hw">
+                            <i data-lucide="plus-circle"></i> + علبة ألومنيوم
+                        </button>
+                        <button id="btn-hw-fake-error" class="btn btn-hw-danger">
+                            <i data-lucide="alert-triangle"></i> محاكاة رمز شريطي غير معروف
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Simulated Paper Printer Output -->
+                <div id="printer-slot" class="printer-slot">
+                    <div class="printer-lip"></div>
+                    <div id="printed-ticket" class="printed-ticket-out">
+                        <!-- Simulated Ticket Content -->
+                        <div class="ticket-header">
+                            <div class="ticket-logo"><i data-lucide="recycle"></i> النقاط البيئية</div>
+                            <small>شكراً لمساهمتك البيئية !</small>
+                        </div>
+                        <div class="ticket-body">
+                            <div class="ticket-metric">
+                                <span>العبوات: <strong id="ticket-bottles">0</strong></span>
+                                <span>النقاط: <strong id="ticket-points">0</strong></span>
+                            </div>
+                            <div class="ticket-code-label">الرمز المطلوب إدخاله في التطبيق:</div>
+                            <div id="ticket-code-value" class="ticket-code">PE-XXXX-XXXX</div>
+                            <small class="ticket-expiry">صالح لمدة 24 ساعة • استخدام لمرة واحدة</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: PWA UTILIASATEUR (Mobile Phone Simulator) -->
+        <section class="simulator-card mobile-wrapper">
+            <div class="card-header">
+                <h2><i data-lucide="smartphone"></i> 2. تطبيق الهاتف للمستخدم (PWA)</h2>
+                <span class="card-subtitle">رابط فوري عبر مسح الرمز</span>
+            </div>
+
+            <div class="smartphone-hardware">
+                <div class="phone-case">
+                    <div class="phone-screen">
+                        <div class="phone-notch"></div>
+                        
+                        <!-- PWA View Wrapper -->
+                        <div class="pwa-container">
+                            
+                            <!-- PWA Views -->
+                            <!-- VIEW 1: Login / Instant Guest Creation -->
+                            <div id="pwa-view-auth" class="pwa-page active">
+                                <div class="pwa-logo-section">
+                                    <div class="pwa-logo-circle"><i data-lucide="leaf"></i></div>
+                                    <h3>النقاط البيئية</h3>
+                                    <p>أعد التدوير، اكسب، واستمتع محلياً</p>
+                                </div>
+
+                                <div class="auth-card">
+                                    <div class="guest-info-alert">
+                                        <i data-lucide="info"></i>
+                                        <span>أدخل اسماً لبدء المحاكاة كحساب زائر.</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="pwa-input-name">الاسم الكامل</label>
+                                        <input type="text" id="pwa-input-name" placeholder="مثال: لوكاس الأخضر" value="لوكاس الأخضر">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="pwa-input-phone">رقم الهاتف</label>
+                                        <input type="tel" id="pwa-input-phone" placeholder="مثال: 06 12 34 56 78" value="06 12 34 56 78">
+                                    </div>
+                                    <button id="btn-pwa-login" class="btn btn-primary btn-block">إنشاء حسابي / تسجيل الدخول</button>
+                                </div>
+                            </div>
+
+                            <!-- VIEW 2: Dashboard (Home) -->
+                            <div id="pwa-view-home" class="pwa-page">
+                                <div class="pwa-header-bar">
+                                    <div class="user-profile-badge">
+                                        <div class="avatar" id="pwa-user-avatar">LA</div>
+                                        <div>
+                                            <span class="welcome-text">مرحباً،</span>
+                                            <strong class="user-name" id="pwa-user-name">لوكاس الأخضر</strong>
+                                        </div>
+                                    </div>
+                                    <button id="btn-pwa-open-scanner" class="btn-scan-action" title="مسح رمز QR">
+                                        <i data-lucide="qr-code"></i> مسح
+                                    </button>
+                                </div>
+
+                                <div class="pwa-scrollable-content">
+                                    <!-- Points Circle -->
+                                    <div class="points-hero-card">
+                                        <div class="points-circle">
+                                            <div class="points-circle-inner">
+                                                <span id="pwa-user-points" class="pwa-points-value">120</span>
+                                                <span class="pwa-points-label">نقطة بيئية</span>
+                                            </div>
+                                        </div>
+                                        <div class="streak-indicator">
+                                            <i data-lucide="flame" class="streak-fire"></i>
+                                            <span>سلسلة التدوير المستمرة: <strong id="pwa-user-streak">3 أسابيع</strong> 🔥</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Eco Impact Metrics -->
+                                    <div class="section-title">أثري البيئي الشخصي</div>
+                                    <div class="eco-impact-grid">
+                                        <div class="impact-card">
+                                            <i data-lucide="shrink" class="impact-icon co2"></i>
+                                            <span id="pwa-impact-co2" class="impact-val">300 غرام</span>
+                                            <span class="impact-lbl">CO₂ تم تجنبه</span>
+                                        </div>
+                                        <div class="impact-card">
+                                            <i data-lucide="tree-pine" class="impact-icon tree"></i>
+                                            <span id="pwa-impact-bottles" class="impact-val">12</span>
+                                            <span class="impact-lbl">عبوات مدورة</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Gamification Levels & Badges -->
+                                    <div class="section-title">مستوى الأثر البيئي</div>
+                                    <div class="level-progress-card">
+                                        <div class="level-info">
+                                            <span id="pwa-level-badge" class="level-badge level-silver">فضي</span>
+                                            <span id="pwa-level-ratio" class="level-ratio">12 / 30 زجاجة</span>
+                                        </div>
+                                        <div class="progress-bar-bg">
+                                            <div id="pwa-level-progress-bar" class="progress-bar-fill" style="width: 40%"></div>
+                                        </div>
+                                        <small class="level-next-tip">متبقي 18 زجاجة للوصول إلى المستوى الذهبي!</small>
+                                    </div>
+
+                                    <!-- Direct Ticket Code Input Alternative -->
+                                    <div class="ticket-input-section">
+                                        <button id="btn-toggle-ticket-input" class="btn btn-link btn-xs">
+                                            <i data-lucide="ticket"></i> إدخال رمز تذكرة ورقية
+                                        </button>
+                                        <div id="pwa-ticket-input-form" class="ticket-input-form hidden">
+                                            <input type="text" id="pwa-ticket-code" placeholder="أدخل الرمز PE-XXXX-XXXX">
+                                            <button id="btn-pwa-submit-ticket" class="btn btn-primary">تأكيد</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- VIEW 3: Shop / Catalogue -->
+                            <div id="pwa-view-shop" class="pwa-page">
+                                <div class="pwa-title-bar">
+                                    <h3>متجر المكافآت</h3>
+                                    <span class="user-points-mini"><i data-lucide="coins"></i> <span id="pwa-shop-user-points">120</span> نقطة</span>
+                                </div>
+
+                                <!-- Filter Buttons -->
+                                <div class="shop-filter-bar">
+                                    <button class="filter-tab active" data-category="Tous">الكل</button>
+                                    <button class="filter-tab" data-category="Alimentation">الأغذية</button>
+                                    <button class="filter-tab" data-category="Loisirs">الترفيه</button>
+                                    <button class="filter-tab" data-category="Services">الخدمات</button>
+                                </div>
+
+                                <div class="pwa-scrollable-content shop-list" id="pwa-shop-list">
+                                    <!-- Offers will be injected here dynamically -->
+                                </div>
+                            </div>
+
+                            <!-- VIEW 4: Simulated Scanner Screen -->
+                            <div id="pwa-view-scanner" class="pwa-page">
+                                <div class="scanner-simulator-header">
+                                    <h3>محاكي المسح</h3>
+                                    <button id="btn-pwa-close-scanner" class="btn-close-scanner"><i data-lucide="x"></i></button>
+                                </div>
+                                <div class="scanner-camera-view">
+                                    <div class="scan-target-box">
+                                        <div class="corner top-left"></div>
+                                        <div class="corner top-right"></div>
+                                        <div class="corner bottom-left"></div>
+                                        <div class="corner bottom-right"></div>
+                                        <div class="pulsing-line"></div>
+                                    </div>
+                                    <p class="scan-instructions">وجه الكاميرا نحو الرمز في الماكينة</p>
+                                    <button id="btn-pwa-autoclick-scan" class="btn btn-primary btn-sm">
+                                        <i data-lucide="scan-line"></i> محاكاة مسح الرمز النشط
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- VIEW 5: My Coupons & Profile -->
+                            <div id="pwa-view-profile" class="pwa-page">
+                                <div class="pwa-title-bar">
+                                    <h3>مكافآتي</h3>
+                                </div>
+                                
+                                <div class="pwa-scrollable-content">
+                                    <div class="section-title">كوبوناتي النشطة</div>
+                                    <div id="pwa-active-coupons-list" class="coupons-list">
+                                        <!-- Active coupons will be injected here -->
+                                        <div class="no-coupons">ليس لديك أي كوبونات نشطة حالياً.</div>
+                                    </div>
+                                    
+                                    <div class="section-title">الحساب والخيارات</div>
+                                    <div class="pwa-profile-details">
+                                        <div class="profile-info-row">
+                                            <span>حالة الحساب</span>
+                                            <strong class="text-success"><i data-lucide="shield-check"></i> حساب موثق</strong>
+                                        </div>
+                                        <button id="btn-pwa-logout" class="btn btn-secondary btn-block">تسجيل الخروج</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mobile App Navigation Bar -->
+                            <nav class="pwa-navbar">
+                                <button class="nav-item active" data-view="home">
+                                    <i data-lucide="home"></i>
+                                    <span>الرئيسية</span>
+                                </button>
+                                <button class="nav-item" data-view="shop">
+                                    <i data-lucide="shopping-bag"></i>
+                                    <span>المتجر</span>
+                                </button>
+                                <button class="nav-item" data-view="profile">
+                                    <i data-lucide="ticket"></i>
+                                    <span>الكوبونات</span>
+                                </button>
+                            </nav>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: BACK-OFFICE (Admin & Partners) -->
+        <section class="simulator-card backoffice-wrapper">
+            <div class="card-header">
+                <h2><i data-lucide="layout-dashboard"></i> 3. لوحة التحكم للمسؤولين والشركاء</h2>
+                <span class="card-subtitle">إدارة مركزية في الوقت الفعلي</span>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="backoffice-tabs">
+                <button id="btn-bo-tab-admin" class="bo-tab active">
+                    <i data-lucide="settings"></i> قسم المسؤولين
+                </button>
+                <button id="btn-bo-tab-partner" class="bo-tab">
+                    <i data-lucide="store"></i> قسم الشركاء (المحلات)
+                </button>
+            </div>
+
+            <div class="backoffice-content">
+                
+                <!-- VIEW A: Admin Space -->
+                <div id="bo-view-admin" class="bo-subview active">
+                    
+                    <!-- KPI Cards Row -->
+                    <div class="kpi-row">
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i data-lucide="package"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">الزجاجات المستلمة</span>
+                                <strong id="admin-kpi-bottles" class="kpi-val">142</strong>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i data-lucide="award"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">النقاط الموزعة</span>
+                                <strong id="admin-kpi-points" class="kpi-val">1,420</strong>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i data-lucide="users"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">المستخدمون النشطون</span>
+                                <strong id="admin-kpi-users" class="kpi-val">1</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Machine Status & Live Activity Grid -->
+                    <div class="admin-grid-layout">
+                        <!-- Machine Control Panel -->
+                        <div class="admin-panel">
+                            <h3><i data-lucide="cpu"></i> حالة شبكة الماكينات</h3>
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>الماكينة</th>
+                                        <th>الموقع</th>
+                                        <th>المجموع</th>
+                                        <th>الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>ماكينة عنابة-01</strong></td>
+                                        <td>جواهر مول</td>
+                                        <td><span id="admin-machine-bottles">142</span> / 500 زجاجة</td>
+                                        <td><span class="status-badge active">متصل</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>ماكينة عنابة-02</strong></td>
+                                        <td>فيفا مول</td>
+                                        <td>389 / 500 زجاجة</td>
+                                        <td><span class="status-badge warning">شبه ممتلئ</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Real-time Activity Log -->
+                        <div class="admin-panel">
+                            <h3><i data-lucide="activity"></i> سجل الأحداث المباشر</h3>
+                            <div id="admin-log-feed" class="log-feed">
+                                <!-- Logs will be appended here dynamically -->
+                                <div class="log-entry system"><i data-lucide="info"></i> تم تهيئة المحاكي. في انتظار الأحداث.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW B: Partner Space -->
+                <div id="bo-view-partner" class="bo-subview">
+                    <div class="partner-header-section">
+                        <div class="partner-selector-box">
+                            <label for="partner-select">اختر المتجر الشريك :</label>
+                            <select id="partner-select" class="form-control">
+                                <option value="BioCoop">بايوكوب (أغذية)</option>
+                                <option value="Decathlon">ديكاتلون (ترفيه)</option>
+                                <option value="Vélib">فيليب (خدمات)</option>
+                                <option value="Frip'Attitude">فريب اتيتيود (أزياء)</option>
+                            </select>
+                        </div>
+                        <div class="partner-points-redeemed">
+                            <i data-lucide="ticket"></i>
+                            <div>
+                                <span class="label">الكوبونات المستهلكة :</span>
+                                <strong id="partner-stats-redeemed">0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="partner-grid-layout">
+                        <!-- Coupon Validation Terminal -->
+                        <div class="partner-panel validator-panel">
+                            <h3><i data-lucide="scan-line"></i> جهاز التحقق من الكوبونات</h3>
+                            <p class="panel-desc">أدخل رمز الكوبون المقدم من العميل للتحقق منه واستهلاكه مباشرة.</p>
+                            
+                            <div class="validation-form">
+                                <div class="form-group">
+                                    <label for="partner-coupon-code">رمز الكوبون (مثال: PE-5892)</label>
+                                    <div class="input-with-button">
+                                        <input type="text" id="partner-coupon-code" placeholder="مثال: PE-1234">
+                                        <button id="btn-partner-validate" class="btn btn-primary">التحقق والاستهلاك</button>
+                                    </div>
+                                </div>
+                                <div id="partner-validation-feedback" class="validation-feedback">
+                                    <!-- Dynamic feedback messages (success or error) -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Partner Offer Manager -->
+                        <div class="partner-panel">
+                            <h3><i data-lucide="plus-circle"></i> إنشاء عرض ترويجي جديد</h3>
+                            <div class="offer-creator-form">
+                                <div class="form-group">
+                                    <label for="partner-offer-title">عنوان العرض</label>
+                                    <input type="text" id="partner-offer-title" placeholder="مثال: خصم 5€ على المشتريات فوق 30€">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="partner-offer-points">التكلفة بالنقاط البيئية</label>
+                                        <input type="number" id="partner-offer-points" value="150" min="10">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="partner-offer-category">الفئة</label>
+                                        <select id="partner-offer-category" class="form-control">
+                                            <option value="Alimentation">Alimentation</option>
+                                            <option value="Loisirs">Loisirs</option>
+                                            <option value="Services">Services</option>
+                                            <option value="Mode">Mode</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button id="btn-partner-create-offer" class="btn btn-secondary btn-block">نشر العرض</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Floating Toast Notification -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Modal for showing QR codes and tickets full-screen if needed -->
+    <div id="pwa-scan-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>مسح الرمز</h2>
+            <p>يرجى توجيه الكاميرا إلى رمز الاستجابة السريعة</p>
+        </div>
+    </div>
+
+    <!-- Web Audio Synthesizer Library (inline configuration helper) -->
+    <script>
+        window.soundFx = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+            playBeep() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.frequency.setValueAtTime(880, this.ctx.currentTime);
+                gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.1);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.1);
+            },
+            playSuccess() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, index) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + index * 0.08);
+                    gain.gain.setValueAtTime(0.06, now + index * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.08 + 0.3);
+                    osc.start(now + index * 0.08);
+                    osc.stop(now + index * 0.08 + 0.3);
+                });
+            },
+            playError() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, this.ctx.currentTime);
+                gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.4);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.4);
+            },
+            playClaim() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.exponentialRampToValueAtTime(1200, now + 0.3);
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+        };
+    </script>
+    
+    <!-- Custom Application Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
